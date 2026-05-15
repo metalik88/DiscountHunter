@@ -1,50 +1,41 @@
-# DiscountHunter — Охотник за скидками
+name: Build Android APK
 
-Полный Android-проект с нуля для AndroidIDE.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
 
-## Что это
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-Приложение для списка товаров, за которыми нужно следить:
-- добавление товара по ссылке;
-- поддержка Ozon, Wildberries, Яндекс.Маркет и других ссылок;
-- желаемая цена;
-- сохранение товаров локально в памяти приложения;
-- открытие товара в браузере/приложении маркетплейса;
-- копирование ссылки;
-- удаление карточек;
-- при отправке ссылки через Android `Поделиться` ссылка вставляется в приложение.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-## Интерфейс
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
-Стиль сделан полутёмным:
-- не чёрный фон, а графитовый;
-- светлые карточки;
-- мягкие скругления;
-- современные кнопки;
-- акцентный сине-фиолетовый цвет;
-- зелёные/жёлтые бейджи статуса.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-## Как открыть в AndroidIDE
+      - name: Check project files
+        run: |
+          ls -la
+          ls -la app || true
 
-1. Распакуй архив.
-2. Открой AndroidIDE.
-3. Нажми `Open Project`.
-4. Выбери папку `DiscountHunter`.
-5. Дождись Gradle Sync.
-6. Собери APK.
+      - name: Build debug APK
+        run: gradle assembleDebug
 
-## Где APK после сборки
-
-Обычно здесь:
-
-```text
-app/build/outputs/apk/debug/app-debug.apk
-```
-
-## Важно
-
-Это версия без внешних зависимостей, чтобы меньше было ошибок в AndroidIDE.
-Парсинг цен с Ozon/Wildberries/Яндекс.Маркета здесь не включён, потому что маркетплейсы часто меняют защиту и могут блокировать простые запросы с телефона.
-
-Эта версия — нормальная база: красивый интерфейс, хранение списка, карточки товаров, открытие ссылок.
-Дальше можно добавить отдельный модуль проверки цен или серверный парсер.
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DiscountHunter-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
